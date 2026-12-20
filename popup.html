@@ -1,0 +1,28 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>ReptClip Paste Helper</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <h1>ReptClip Paste Helper</h1>
+
+    <label class="row main-toggle">
+      <input type="checkbox" id="globalEnabled" />
+      <span>Enabled</span>
+    </label>
+
+    <hr />
+
+    <p class="section-label">Enabled on:</p>
+    <div class="sites" id="sites"></div>
+
+    <hr />
+    <p class="hint">
+      Triggers on clipboard content starting with:<br />
+      <code># ReptClip output</code>
+    </p>
+  </body>
+  <script src="popup.js"></script>
+</html>

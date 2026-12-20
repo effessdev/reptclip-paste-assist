@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "ReptClip Paste Helper",
+  "version": "1.0.0",
+  "description": "Watches your clipboard for ReptClip output and auto-pastes it into supported AI chatbot input boxes.",
+  "permissions": ["storage", "clipboardRead"],
+  "host_permissions": [
+    "https://claude.ai/*",
+    "https://gemini.google.com/*",
+    "https://chatgpt.com/*",
+    "https://chat.qwen.ai/*",
+    "https://chat.deepseek.com/*",
+    "https://www.perplexity.ai/*",
+    "https://grok.com/*",
+    "https://chat.mistral.ai/*",
+    "https://copilot.microsoft.com/*",
+    "https://huggingface.co/chat/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "ReptClip Paste Helper"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://claude.ai/*",
+        "https://gemini.google.com/*",
+        "https://chatgpt.com/*",
+        "https://chat.qwen.ai/*",
+        "https://chat.deepseek.com/*",
+        "https://www.perplexity.ai/*",
+        "https://grok.com/*",
+        "https://chat.mistral.ai/*",
+        "https://copilot.microsoft.com/*",
+        "https://huggingface.co/chat/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ]
+}
