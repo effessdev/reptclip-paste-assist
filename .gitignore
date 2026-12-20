@@ -1,0 +1,14 @@
+# OS cruft
+.DS_Store
+Thumbs.db
+
+# Editor/IDE
+.vscode/
+.idea/
+
+# Packaged/zipped builds (build these from source instead of committing them)
+*.zip
+
+# Just in case a build step gets added later
+node_modules/
+dist/
