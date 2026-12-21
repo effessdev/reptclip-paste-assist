@@ -8,6 +8,11 @@
 
   const MARKER = "# ReptClip output\n\n";
 
+  // Optional tip line some ReptClip versions prepend before the marker.
+  // Stripped before the marker check and from the pasted text.
+  const TIP_PREFIX =
+    "🐍 Tip: Install ReptClip Paste Assist browser extension to automatically paste the output to the chat.\n\n";
+
   // Small delay between inserting content and simulating Enter, to give the
   // host page's own framework (React, etc.) a moment to notice the new
   // content before we try to submit it.
@@ -127,7 +132,14 @@
     // Different OSes/apps represent line breaks differently on the clipboard
     // (notably Windows commonly uses \r\n). Normalize so the marker check
     // isn't broken by that alone.
-    const text = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    let text = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+
+    // Strip the optional tip line (and the newlines it carries) that some
+    // ReptClip versions prepend, so the marker check and the pasted content
+    // are clean.
+    if (text.startsWith(TIP_PREFIX)) {
+      text = text.slice(TIP_PREFIX.length);
+    }
 
     if (text === lastSeenText) return; // Nothing changed since the last check.
     lastSeenText = text;
