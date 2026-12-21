@@ -1,4 +1,4 @@
-// ReptClip Paste Helper - content script
+// ReptClip Paste Assist - content script
 // Runs on each supported chatbot site. Watches the clipboard for a specific
 // marker and, when found, prepends the clipboard content into the site's
 // chat input box (without sending it).
@@ -20,56 +20,56 @@
     "claude.ai": [
       'div[contenteditable="true"].ProseMirror',
       'div[contenteditable="true"][data-testid="basic-text-input"]',
-      'div[contenteditable="true"]'
+      'div[contenteditable="true"]',
     ],
     "gemini.google.com": [
       'rich-textarea .ql-editor[contenteditable="true"]',
       'div[role="textbox"][contenteditable="true"]',
-      'div[contenteditable="true"]'
+      'div[contenteditable="true"]',
     ],
     "chatgpt.com": [
       "#prompt-textarea",
       'div[contenteditable="true"]#prompt-textarea',
-      'div[contenteditable="true"]'
+      'div[contenteditable="true"]',
     ],
     "chat.qwen.ai": [
       "textarea#chat-input",
       "textarea",
-      'div[contenteditable="true"]'
+      'div[contenteditable="true"]',
     ],
     "chat.deepseek.com": [
       "textarea#chat-input",
       "textarea",
-      'div[contenteditable="true"]'
+      'div[contenteditable="true"]',
     ],
     "www.perplexity.ai": [
       'textarea[placeholder*="Ask"]',
       "textarea",
-      'div[contenteditable="true"]'
+      'div[contenteditable="true"]',
     ],
     "grok.com": [
       'textarea[placeholder*="Grok"]',
       "textarea",
-      'div[contenteditable="true"]'
-    ],
-    "chat.mistral.ai": [
       'div[contenteditable="true"]',
-      "textarea"
     ],
+    "chat.mistral.ai": ['div[contenteditable="true"]', "textarea"],
     "copilot.microsoft.com": [
       "#userInput",
       "textarea",
-      'div[contenteditable="true"]'
+      'div[contenteditable="true"]',
     ],
     "huggingface.co": [
       'textarea[name="prompt"]',
       "textarea",
-      'div[contenteditable="true"]'
-    ]
+      'div[contenteditable="true"]',
+    ],
   };
 
   function getSiteKey() {
-    return Object.prototype.hasOwnProperty.call(SITE_SELECTORS, location.hostname)
+    return Object.prototype.hasOwnProperty.call(
+      SITE_SELECTORS,
+      location.hostname,
+    )
       ? location.hostname
       : null;
   }
@@ -96,12 +96,15 @@
         enabled = data.globalEnabled !== false && siteEnabled;
         autoSendEnabled = data.autoSendEnabled === true;
         if (callback) callback();
-      }
+      },
     );
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "sync" && (changes.globalEnabled || changes.autoSendEnabled || changes.sites)) {
+    if (
+      area === "sync" &&
+      (changes.globalEnabled || changes.autoSendEnabled || changes.sites)
+    ) {
       loadSettings();
     }
   });
@@ -137,10 +140,10 @@
       // blank line). Log a short, safe preview to help diagnose without
       // dumping arbitrary clipboard contents to the console.
       console.warn(
-        "[ReptClip Paste Helper] Clipboard looks like it might be ReptClip output, " +
+        "[ReptClip Paste Assist] Clipboard looks like it might be ReptClip output, " +
           "but didn't match the exact marker. First 60 chars (JSON, to reveal " +
           "whitespace): " +
-          JSON.stringify(text.slice(0, 60))
+          JSON.stringify(text.slice(0, 60)),
       );
     }
   }
@@ -190,14 +193,16 @@
 
     // Generic fallback: pick the largest visible textarea, else the largest
     // visible contenteditable element.
-    const textareas = Array.from(document.querySelectorAll("textarea")).filter(isVisible);
+    const textareas = Array.from(document.querySelectorAll("textarea")).filter(
+      isVisible,
+    );
     if (textareas.length) {
       textareas.sort((a, b) => area(b) - area(a));
       return textareas[0];
     }
 
     const editables = Array.from(
-      document.querySelectorAll('[contenteditable="true"]')
+      document.querySelectorAll('[contenteditable="true"]'),
     ).filter(isVisible);
     if (editables.length) {
       editables.sort((a, b) => area(b) - area(a));
@@ -209,7 +214,9 @@
 
   function setNativeValue(el, value) {
     const proto =
-      el.tagName === "TEXTAREA" ? window.HTMLTextAreaElement.prototype : window.HTMLInputElement.prototype;
+      el.tagName === "TEXTAREA"
+        ? window.HTMLTextAreaElement.prototype
+        : window.HTMLInputElement.prototype;
     const descriptor = Object.getOwnPropertyDescriptor(proto, "value");
     if (descriptor && descriptor.set) {
       descriptor.set.call(el, value);
@@ -248,15 +255,18 @@
         // The chat UI (e.g. a client-rendered editor) may not have mounted
         // yet, especially right after a page load/navigation. Keep trying
         // for a few seconds before giving up.
-        setTimeout(() => pasteToInput(text, shouldSend, attempt + 1), FIND_INPUT_RETRY_DELAY_MS);
+        setTimeout(
+          () => pasteToInput(text, shouldSend, attempt + 1),
+          FIND_INPUT_RETRY_DELAY_MS,
+        );
         return;
       }
       console.warn(
-        "[ReptClip Paste Helper] Could not find a chat input box on",
+        "[ReptClip Paste Assist] Could not find a chat input box on",
         location.hostname,
         "after",
         attempt,
-        "attempts."
+        "attempts.",
       );
       return;
     }
@@ -273,7 +283,9 @@
     } else if (el.isContentEditable) {
       prependToContentEditable(el, text);
     } else {
-      console.warn("[ReptClip Paste Helper] Found input is neither a text field nor contenteditable.");
+      console.warn(
+        "[ReptClip Paste Assist] Found input is neither a text field nor contenteditable.",
+      );
       return;
     }
 
@@ -291,7 +303,10 @@
       // Same focus/permission constraints as reading apply to writing. If
       // this fails, the marker text is still sitting on the clipboard and
       // could get pasted again on the next check.
-      console.warn("[ReptClip Paste Helper] Could not clear clipboard after pasting:", e);
+      console.warn(
+        "[ReptClip Paste Assist] Could not clear clipboard after pasting:",
+        e,
+      );
     });
   }
 
@@ -312,7 +327,7 @@
       keyCode: 13,
       which: 13,
       bubbles: true,
-      cancelable: true
+      cancelable: true,
     };
     el.dispatchEvent(new KeyboardEvent("keydown", opts));
     el.dispatchEvent(new KeyboardEvent("keypress", opts));

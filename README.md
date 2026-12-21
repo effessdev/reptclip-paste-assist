@@ -1,4 +1,4 @@
-# ReptClip Paste Helper
+# ReptClip Paste Assist
 
 A browser extension that watches your clipboard while you're on a supported
 AI chatbot site, and automatically pastes "ReptClip" output into the chat
@@ -12,13 +12,16 @@ input box (without sending it).
      "clipboard changed" browser event, so short polling is the only way to
      react promptly while focused).
 2. If the clipboard text starts with exactly:
+
    ```
    # ReptClip output
 
    ```
+
    (that literal string, followed by two newlines) it inserts the **entire**
    clipboard content at the **start** of the chat input box, ahead of
    whatever was already typed there. It does not press send.
+
 3. After inserting, the input box is focused and the caret is placed at the
    very end of the (now combined) content.
 4. Right after a successful paste, it **clears the clipboard**. This is what
@@ -74,7 +77,7 @@ effect immediately — no reload needed.
   stops matching, there's a generic fallback (the largest visible `<textarea>`,
   or failing that the largest visible `contenteditable` element) so things
   should keep working in most cases. If a site's input still isn't found,
-  check the browser console for a `[ReptClip Paste Helper]` warning and update the
+  check the browser console for a `[ReptClip Paste Assist]` warning and update the
   selector list for that site.
 - **Qwen, DeepSeek, Perplexity, Grok, Le Chat, Copilot, and HuggingChat
   selectors are best-effort.** I don't have verified, up-to-date selectors
@@ -84,16 +87,16 @@ effect immediately — no reload needed.
   and add a precise selector to that site's entry in `SITE_SELECTORS` in
   `content.js`.
 - **Multi-line content** is inserted using `document.execCommand("insertText"
-  / "insertLineBreak")` line-by-line for contenteditable inputs (so rich-text
+/ "insertLineBreak")` line-by-line for contenteditable inputs (so rich-text
   editors like ProseMirror/Quill see real line breaks and fire their normal
   input events), and as a plain string for `<textarea>`/`<input>` elements.
 - **If clearing the clipboard after a paste fails** (rare — same
   focus/permission constraints as reading apply to writing), the marker text
   is still sitting on the clipboard, so it could get pasted again on the
   next check. There's no separate "already pasted this" tracking as a
-  fallback anymore — clearing the clipboard *is* the repeat-prevention
-  mechanism. A failure here logs a `[ReptClip Paste Helper] Could not clear
-  clipboard` warning to the console.
+  fallback anymore — clearing the clipboard _is_ the repeat-prevention
+  mechanism. A failure here logs a `[ReptClip Paste Assist] Could not clear
+clipboard` warning to the console.
 
 ## Auto-send: reliability and risk
 

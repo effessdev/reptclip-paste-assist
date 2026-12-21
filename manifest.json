@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "ReptClip Paste Helper",
+  "name": "ReptClip Paste Assist",
   "version": "1.0.0",
   "description": "Watches your clipboard for ReptClip output and auto-pastes it into supported AI chatbot input boxes.",
   "permissions": ["storage", "clipboardRead", "clipboardWrite"],
@@ -24,7 +24,7 @@
   },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "ReptClip Paste Helper",
+    "default_title": "ReptClip Paste Assist",
     "default_icon": {
       "16": "icons/reptclip-16.png",
       "32": "icons/reptclip-32.png",
