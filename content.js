@@ -144,19 +144,6 @@
       // the output is pasted into the chat box.
       const output = text.slice(TIP.length).replace(/^\n+/, "");
 
-      // Handle ReptClip apply requests: show a non-blocking overlay asking
-      // the user whether to apply the changes. Dismisses on outside click,
-      // Escape, or timeout — never blocks the page or chat UI.
-      // Check the raw text (after TIP) before stripping newlines, since the
-      // expected format has a blank line between the TIP and the marker.
-      const afterTip = text.slice(TIP.length);
-      if (/^\n*# ReptClip apply request/.test(afterTip)) {
-        await clearClipboard();
-        showApplyOverlay();
-        lastSeenText = null;
-        return;
-      }
-
       // Outputs that start with "# Initial context" are never auto-sent, even
       // when Auto-send is enabled — they're only filled into the input box.
       const shouldSend =
@@ -177,169 +164,6 @@
   }, 1500);
 
   loadSettings(() => checkClipboard());
-
-  // ---------- Apply overlay ----------
-
-  const APPLY_OVERLAY_ID = "reptclip-apply-overlay";
-
-  function showApplyOverlay() {
-    // Don't stack overlays if one is already visible.
-    if (document.getElementById(APPLY_OVERLAY_ID)) return;
-
-    const overlay = document.createElement("div");
-    overlay.id = APPLY_OVERLAY_ID;
-    Object.assign(overlay.style, {
-      position: "fixed",
-      top: "16px",
-      right: "16px",
-      zIndex: "2147483647",
-      fontFamily:
-        '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
-      fontSize: "13px",
-      lineHeight: "1.5",
-      padding: "14px 18px",
-      borderRadius: "10px",
-      boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
-      border: "1px solid #e3e3e3",
-      background: "#ffffff",
-      color: "#1a1a1a",
-      maxWidth: "300px",
-      cursor: "default",
-      userSelect: "none",
-      opacity: "0",
-      transform: "translateY(-8px)",
-      transition: "opacity 0.2s ease, transform 0.2s ease",
-    });
-
-    // Dark mode support via inline media query workaround: we detect it at
-    // creation time rather than relying on CSS variables (which aren't
-    // available in injected inline styles on arbitrary host pages).
-    if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
-      overlay.style.background = "#1e1e1f";
-      overlay.style.color = "#f1f1f1";
-      overlay.style.borderColor = "#3a3a3b";
-      overlay.style.boxShadow = "0 4px 20px rgba(0,0,0,0.4)";
-    }
-
-    const message = document.createElement("div");
-    message.textContent = "Do you want to apply these changes?";
-    message.style.marginBottom = "10px";
-
-    const btnRow = document.createElement("div");
-    btnRow.style.display = "flex";
-    btnRow.style.gap = "8px";
-    btnRow.style.justifyContent = "flex-end";
-
-    const btnStyle = {
-      padding: "5px 14px",
-      borderRadius: "6px",
-      border: "1px solid #e3e3e3",
-      fontSize: "12px",
-      fontWeight: "600",
-      cursor: "pointer",
-      fontFamily: "inherit",
-      transition: "background 0.15s ease",
-    };
-    const darkMode = window.matchMedia("(prefers-color-scheme: dark)").matches;
-
-    const dismissBtn = document.createElement("button");
-    dismissBtn.textContent = "Dismiss";
-    Object.assign(dismissBtn.style, {
-      ...btnStyle,
-      background: "transparent",
-      color: darkMode ? "#a0a0a0" : "#6b6b6b",
-      borderColor: darkMode ? "#3a3a3b" : "#e3e3e3",
-    });
-
-    const acceptBtn = document.createElement("button");
-    acceptBtn.textContent = "Apply";
-    Object.assign(acceptBtn.style, {
-      ...btnStyle,
-      background: darkMode ? "#3a3a3b" : "#5f5f5f",
-      color: darkMode ? "#f1f1f1" : "#ffffff",
-      borderColor: darkMode ? "#3a3a3b" : "#5f5f5f",
-    });
-
-    btnRow.appendChild(dismissBtn);
-    btnRow.appendChild(acceptBtn);
-    overlay.appendChild(message);
-    overlay.appendChild(btnRow);
-    document.body.appendChild(overlay);
-
-    // Animate in on next frame so the transition fires.
-    requestAnimationFrame(() => {
-      overlay.style.opacity = "1";
-      overlay.style.transform = "translateY(0)";
-    });
-
-    let dismissed = false;
-    const dismiss = () => {
-      if (dismissed) return;
-      dismissed = true;
-      document.removeEventListener("keydown", onKey);
-      overlay.style.opacity = "0";
-      overlay.style.transform = "translateY(-8px)";
-      setTimeout(() => overlay.remove(), 200);
-    };
-
-    const accept = () => {
-      if (dismissed) return;
-      dismiss();
-      navigator.clipboard
-        .writeText("reptclip-write-block-apply-granted: true")
-        .catch((e) => {
-          console.warn(
-            "[ReptClip Paste Assist] Could not write apply grant to clipboard:",
-            e,
-          );
-        });
-    };
-
-    // Clicking outside the overlay (on the overlay backdrop area) dismisses.
-    // Since the overlay itself is the element (no separate backdrop), we only
-    // dismiss on clicks that land directly on the overlay container but not
-    // on buttons — button clicks are handled separately. For true "outside"
-    // detection we listen on document capture.
-    const onDocClick = (e) => {
-      if (!overlay.contains(e.target)) dismiss();
-    };
-    // Use capture so we see the event before the host site stops propagation.
-    document.addEventListener("click", onDocClick, { capture: true });
-
-    // Override dismiss to also clean up the document listener.
-    const originalDismiss = dismiss;
-    // We can't reassign a const, so wrap cleanup inline:
-    const dismissWithCleanup = () => {
-      document.removeEventListener("click", onDocClick, { capture: true });
-      originalDismiss();
-    };
-    // Patch references used by event handlers below:
-    // (We redefine the handlers to use dismissWithCleanup.)
-
-    const onKey = (e) => {
-      if (e.key === "Escape") dismissWithCleanup();
-    };
-    document.addEventListener("keydown", onKey);
-
-    dismissBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      dismissWithCleanup();
-    });
-    acceptBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (!dismissed) {
-        dismissWithCleanup();
-        navigator.clipboard
-          .writeText("reptclip-write-block-apply-granted: true")
-          .catch((err) => {
-            console.warn(
-              "[ReptClip Paste Assist] Could not write apply grant to clipboard:",
-              err,
-            );
-          });
-      }
-    });
-  }
 
   // ---------- DOM helpers ----------
 
@@ -474,10 +298,8 @@
     }
   }
 
-  async function clearClipboard() {
-    try {
-      await navigator.clipboard.writeText("");
-    } catch (e) {
+  function clearClipboard() {
+    navigator.clipboard.writeText("").catch((e) => {
       // Same focus/permission constraints as reading apply to writing. If
       // this fails, the marker text is still sitting on the clipboard and
       // could get pasted again on the next check.
@@ -485,7 +307,7 @@
         "[ReptClip Paste Assist] Could not clear clipboard after pasting:",
         e,
       );
-    }
+    });
   }
 
   function sendCurrentInput(el) {
