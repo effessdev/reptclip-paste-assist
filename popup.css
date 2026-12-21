@@ -4,7 +4,7 @@
   --fg: #1a1a1a;
   --muted: #6b6b6b;
   --border: #e3e3e3;
-  --accent: #4f9e26; /* darkened a touch from the icon's #70c838 for contrast on white */
+  --accent: #5f5f5f;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -13,6 +13,7 @@
     --fg: #f1f1f1;
     --muted: #a0a0a0;
     --border: #3a3a3b;
+    --accent: #9a9a9a;
   }
 }
 

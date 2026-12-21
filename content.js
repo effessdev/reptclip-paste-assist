@@ -8,6 +8,11 @@
 
   const MARKER = "# ReptClip output\n\n";
 
+  // Small delay between inserting content and simulating Enter, to give the
+  // host page's own framework (React, etc.) a moment to notice the new
+  // content before we try to submit it.
+  const SEND_DELAY_MS = 50;
+
   // Per-site CSS selectors, tried in order, most specific first.
   // A generic fallback (largest visible textarea / contenteditable) is used
   // if none of these match, so sites whose markup changes still mostly work.
@@ -73,28 +78,30 @@
   if (!siteKey) return; // Shouldn't happen given manifest matches, but be safe.
 
   let enabled = false;
+  // Global only (not per-site), off by default. When on, every pasted match
+  // is sent automatically (Enter is simulated right after insertion).
+  let autoSendEnabled = false;
   // Avoids reprocessing a clipboard read that hasn't changed since last check
-  // (just a no-op optimization / warning-spam guard).
+  // (just a no-op optimization / warning-spam guard). Repeat-paste protection
+  // doesn't need its own tracking variable: a successful paste clears the
+  // clipboard (see clearClipboard below), so the same marker text simply
+  // isn't there anymore to re-match on the next check.
   let lastSeenText = null;
-  // The most recently *pasted* content. Used to skip pasting the exact same
-  // content twice in a row. Deliberately separate from lastSeenText: if the
-  // clipboard holds some unrelated, non-matching text in between (e.g. you
-  // copy something else entirely), that should NOT count as "a different
-  // value was pasted" and should NOT re-arm a repeat of the earlier value.
-  // So: value1 (paste) -> value2 (paste) -> value1 again -> pastes again.
-  //     value1 (paste) -> unrelated text (ignored) -> value1 again -> skipped.
-  let lastPastedText = null;
 
   function loadSettings(callback) {
-    chrome.storage.sync.get({ globalEnabled: true, sites: {} }, (data) => {
-      const siteEnabled = data.sites ? data.sites[siteKey] !== false : true;
-      enabled = data.globalEnabled !== false && siteEnabled;
-      if (callback) callback();
-    });
+    chrome.storage.sync.get(
+      { globalEnabled: true, autoSendEnabled: false, sites: {} },
+      (data) => {
+        const siteEnabled = data.sites ? data.sites[siteKey] !== false : true;
+        enabled = data.globalEnabled !== false && siteEnabled;
+        autoSendEnabled = data.autoSendEnabled === true;
+        if (callback) callback();
+      }
+    );
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "sync" && (changes.globalEnabled || changes.sites)) {
+    if (area === "sync" && (changes.globalEnabled || changes.autoSendEnabled || changes.sites)) {
       loadSettings();
     }
   });
@@ -123,9 +130,7 @@
     lastSeenText = text;
 
     if (text.startsWith(MARKER)) {
-      if (text === lastPastedText) return; // Same content we just pasted; skip the repeat.
-      lastPastedText = text;
-      pasteToInput(text);
+      pasteToInput(text, autoSendEnabled);
     } else if (looksLikeNearMissMarker(text)) {
       // Likely the right clipboard value, but whitespace/newlines don't
       // line up exactly with MARKER (e.g. a "Copy" button that collapsed a
@@ -236,14 +241,14 @@
   const FIND_INPUT_RETRY_DELAY_MS = 300;
   const FIND_INPUT_MAX_ATTEMPTS = 15; // ~4.5s total, covers SPA hydration delays
 
-  function pasteToInput(text, attempt = 1) {
+  function pasteToInput(text, shouldSend = false, attempt = 1) {
     const el = findInput();
     if (!el) {
       if (attempt < FIND_INPUT_MAX_ATTEMPTS) {
         // The chat UI (e.g. a client-rendered editor) may not have mounted
         // yet, especially right after a page load/navigation. Keep trying
         // for a few seconds before giving up.
-        setTimeout(() => pasteToInput(text, attempt + 1), FIND_INPUT_RETRY_DELAY_MS);
+        setTimeout(() => pasteToInput(text, shouldSend, attempt + 1), FIND_INPUT_RETRY_DELAY_MS);
         return;
       }
       console.warn(
@@ -273,6 +278,45 @@
     }
 
     el.focus();
+
+    clearClipboard();
+
+    if (shouldSend) {
+      sendCurrentInput(el);
+    }
+  }
+
+  function clearClipboard() {
+    navigator.clipboard.writeText("").catch((e) => {
+      // Same focus/permission constraints as reading apply to writing. If
+      // this fails, the marker text is still sitting on the clipboard and
+      // could get pasted again on the next check.
+      console.warn("[ReptClip Paste Helper] Could not clear clipboard after pasting:", e);
+    });
+  }
+
+  function sendCurrentInput(el) {
+    // Give the host page's framework a moment to notice the new content
+    // (and e.g. enable its send button) before submitting.
+    setTimeout(() => dispatchEnterKey(el), SEND_DELAY_MS);
+  }
+
+  function dispatchEnterKey(el) {
+    // NOTE: modern browsers (Chrome included) don't let a synthetic
+    // KeyboardEvent set a real keyCode/which, so sites that specifically
+    // check those legacy properties won't see this as Enter. Sites that
+    // check event.key (the modern, far more common approach) will.
+    const opts = {
+      key: "Enter",
+      code: "Enter",
+      keyCode: 13,
+      which: 13,
+      bubbles: true,
+      cancelable: true
+    };
+    el.dispatchEvent(new KeyboardEvent("keydown", opts));
+    el.dispatchEvent(new KeyboardEvent("keypress", opts));
+    el.dispatchEvent(new KeyboardEvent("keyup", opts));
   }
 
   function prependToContentEditable(el, text) {

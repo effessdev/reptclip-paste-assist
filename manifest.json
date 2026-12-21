@@ -3,7 +3,7 @@
   "name": "ReptClip Paste Helper",
   "version": "1.0.0",
   "description": "Watches your clipboard for ReptClip output and auto-pastes it into supported AI chatbot input boxes.",
-  "permissions": ["storage", "clipboardRead"],
+  "permissions": ["storage", "clipboardRead", "clipboardWrite"],
   "host_permissions": [
     "https://claude.ai/*",
     "https://gemini.google.com/*",

@@ -21,8 +21,14 @@ input box (without sending it).
    whatever was already typed there. It does not press send.
 3. After inserting, the input box is focused and the caret is placed at the
    very end of the (now combined) content.
-4. It only acts once per distinct clipboard value — it won't re-paste the
-   same clipboard text repeatedly.
+4. Right after a successful paste, it **clears the clipboard**. This is what
+   prevents re-pasting the same content repeatedly on the next check — the
+   marker text simply isn't there anymore.
+5. **Optional: auto-send.** There's a global **Auto-send** toggle in the
+   popup, off by default and applying to every supported site (no per-site
+   opt-in). When it's on, every matching paste is sent automatically (Enter
+   is simulated on the input) right after being inserted. When it's off,
+   behavior is exactly as above — paste only, nothing sent.
 
 ## Supported sites
 
@@ -52,6 +58,7 @@ effect immediately — no reload needed.
 
 - `storage` — to remember the on/off settings.
 - `clipboardRead` — to read clipboard text on the supported sites.
+- `clipboardWrite` — to clear the clipboard after a successful paste.
 - Host permissions limited to the five supported domains — the extension
   cannot see or run on any other site.
 
@@ -80,6 +87,39 @@ effect immediately — no reload needed.
   / "insertLineBreak")` line-by-line for contenteditable inputs (so rich-text
   editors like ProseMirror/Quill see real line breaks and fire their normal
   input events), and as a plain string for `<textarea>`/`<input>` elements.
+- **If clearing the clipboard after a paste fails** (rare — same
+  focus/permission constraints as reading apply to writing), the marker text
+  is still sitting on the clipboard, so it could get pasted again on the
+  next check. There's no separate "already pasted this" tracking as a
+  fallback anymore — clearing the clipboard *is* the repeat-prevention
+  mechanism. A failure here logs a `[ReptClip Paste Helper] Could not clear
+  clipboard` warning to the console.
+
+## Auto-send: reliability and risk
+
+Auto-send is **unconditional and global** — there's no per-site opt-in, no
+"only if the input was empty" check, and no confirmation step. If it's on,
+every matching paste is sent. Weigh that against what you're pasting, since
+a sent chat message can't be un-sent. A few specific caveats:
+
+- **How it submits:** a synthetic `Enter` keydown/keypress/keyup is
+  dispatched on the input, since that's what most of these chat UIs bind
+  "send" to. It is not clicking a Send button.
+- **Modern browsers don't let synthetic `KeyboardEvent`s set a real
+  `keyCode`/`which`** (Chrome always reports `0` for those on
+  programmatically-created events, regardless of what's passed to the
+  constructor). Sites whose send-on-Enter logic checks `event.key === "Enter"`
+  (the modern, far more common approach) will respond normally; a site that
+  specifically checks the legacy `keyCode`/`which` properties would not.
+- **Timing is a short, fixed delay** (`SEND_DELAY_MS` in `content.js`,
+  currently 50ms) between inserting the content and sending Enter, to give
+  the page's own framework a moment to notice the change. If a particular
+  site needs longer than that before its send action is actually wired up,
+  auto-send could fire before it's ready. Bump that constant if you see this.
+- **Same selector-confidence split as pasting itself applies here too** —
+  it's more likely to behave correctly on claude.ai, gemini.google.com and
+  chatgpt.com than on the sites marked best-effort above, since finding the
+  right input in the first place is a prerequisite for sending from it.
 
 ## Changing the trigger marker
 

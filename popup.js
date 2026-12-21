@@ -13,6 +13,7 @@ const SITES = [
 
 function render(data) {
   document.getElementById("globalEnabled").checked = data.globalEnabled !== false;
+  document.getElementById("autoSendEnabled").checked = data.autoSendEnabled === true;
 
   const container = document.getElementById("sites");
   container.innerHTML = "";
@@ -38,12 +39,17 @@ function render(data) {
 }
 
 function load() {
-  chrome.storage.sync.get({ globalEnabled: true, sites: {} }, render);
+  chrome.storage.sync.get({ globalEnabled: true, autoSendEnabled: false, sites: {} }, render);
 }
 
 document.addEventListener("change", (e) => {
   if (e.target.id === "globalEnabled") {
     chrome.storage.sync.set({ globalEnabled: e.target.checked });
+    return;
+  }
+
+  if (e.target.id === "autoSendEnabled") {
+    chrome.storage.sync.set({ autoSendEnabled: e.target.checked });
     return;
   }
 
