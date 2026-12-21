@@ -84,7 +84,9 @@
 
   let enabled = false;
   // Global only (not per-site), off by default. When on, every pasted match
-  // is sent automatically (Enter is simulated right after insertion).
+  // is sent automatically (Enter is simulated right after insertion) — except
+  // when the pasted output starts with "# Initial context", which is never
+  // auto-sent even with this setting on (it's only filled into the input).
   let autoSendEnabled = false;
   // Avoids reprocessing a clipboard read that hasn't changed since last check
   // (just a no-op optimization / warning-spam guard). Repeat-paste protection
@@ -140,7 +142,14 @@
     if (text.startsWith(TIP)) {
       // Strip the tip line and any newlines immediately following it, so only
       // the output is pasted into the chat box.
-      pasteToInput(text.slice(TIP.length).replace(/^\n+/, ""), autoSendEnabled);
+      const output = text.slice(TIP.length).replace(/^\n+/, "");
+
+      // Outputs that start with "# Initial context" are never auto-sent, even
+      // when Auto-send is enabled — they're only filled into the input box.
+      const shouldSend =
+        autoSendEnabled && !output.startsWith("# Initial context");
+
+      pasteToInput(output, shouldSend);
     }
   }
 
