@@ -8,12 +8,14 @@ const SITES = [
   { key: "grok.com", label: "Grok (grok.com)" },
   { key: "chat.mistral.ai", label: "Le Chat (chat.mistral.ai)" },
   { key: "copilot.microsoft.com", label: "Copilot (copilot.microsoft.com)" },
-  { key: "huggingface.co", label: "HuggingChat (huggingface.co/chat)" }
+  { key: "huggingface.co", label: "HuggingChat (huggingface.co/chat)" },
 ];
 
 function render(data) {
-  document.getElementById("globalEnabled").checked = data.globalEnabled !== false;
-  document.getElementById("autoSendEnabled").checked = data.autoSendEnabled === true;
+  document.getElementById("globalEnabled").checked =
+    data.globalEnabled !== false;
+  document.getElementById("autoSendEnabled").checked =
+    data.autoSendEnabled !== false;
 
   const container = document.getElementById("sites");
   container.innerHTML = "";
@@ -39,7 +41,10 @@ function render(data) {
 }
 
 function load() {
-  chrome.storage.sync.get({ globalEnabled: true, autoSendEnabled: false, sites: {} }, render);
+  chrome.storage.sync.get(
+    { globalEnabled: true, autoSendEnabled: true, sites: {} },
+    render,
+  );
 }
 
 document.addEventListener("change", (e) => {
