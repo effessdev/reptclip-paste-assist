@@ -6,12 +6,12 @@
 (function () {
   "use strict";
 
-  const MARKER = "# ReptClip output\n\n";
-
-  // Optional tip line some ReptClip versions prepend before the marker.
-  // Stripped before the marker check and from the pasted text.
-  const TIP_PREFIX =
-    "🐍 Tip: Install ReptClip Paste Assist browser extension to automatically paste the output to the chat.\n\n";
+  // Clipboard content is recognized by this tip line, which ReptClip prepends
+  // before the actual output. Only the tip sentence itself is required; any
+  // newlines (one, two, or more) following it are stripped along with it, so
+  // only the output reaches the chat box.
+  const TIP =
+    "🐍 Tip: Install ReptClip Paste Assist browser extension to automatically paste the output to the chat.";
 
   // Small delay between inserting content and simulating Enter, to give the
   // host page's own framework (React, etc.) a moment to notice the new
@@ -134,35 +134,14 @@
     // isn't broken by that alone.
     let text = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
 
-    // Strip the optional tip line (and the newlines it carries) that some
-    // ReptClip versions prepend, so the marker check and the pasted content
-    // are clean.
-    if (text.startsWith(TIP_PREFIX)) {
-      text = text.slice(TIP_PREFIX.length);
-    }
-
     if (text === lastSeenText) return; // Nothing changed since the last check.
     lastSeenText = text;
 
-    if (text.startsWith(MARKER)) {
-      pasteToInput(text, autoSendEnabled);
-    } else if (looksLikeNearMissMarker(text)) {
-      // Likely the right clipboard value, but whitespace/newlines don't
-      // line up exactly with MARKER (e.g. a "Copy" button that collapsed a
-      // blank line). Log a short, safe preview to help diagnose without
-      // dumping arbitrary clipboard contents to the console.
-      console.warn(
-        "[ReptClip Paste Assist] Clipboard looks like it might be ReptClip output, " +
-          "but didn't match the exact marker. First 60 chars (JSON, to reveal " +
-          "whitespace): " +
-          JSON.stringify(text.slice(0, 60)),
-      );
+    if (text.startsWith(TIP)) {
+      // Strip the tip line and any newlines immediately following it, so only
+      // the output is pasted into the chat box.
+      pasteToInput(text.slice(TIP.length).replace(/^\n+/, ""), autoSendEnabled);
     }
-  }
-
-  function looksLikeNearMissMarker(text) {
-    const head = text.slice(0, 40).toLowerCase().replace(/\s+/g, " ").trim();
-    return head.startsWith("# reptclip output");
   }
 
   window.addEventListener("focus", checkClipboard);
