@@ -11,7 +11,7 @@
   // newlines (one, two, or more) following it are stripped along with it, so
   // only the output reaches the chat box.
   const TIP =
-    "🐍 Tip: Install ReptClip Paste Assist browser extension to automatically paste the output to the chat.";
+    "🦎 Tip: Install ReptClip Paste Assist browser extension to automatically paste the output to the chat.";
 
   // Small delay between inserting content and simulating Enter, to give the
   // host page's own framework (React, etc.) a moment to notice the new
