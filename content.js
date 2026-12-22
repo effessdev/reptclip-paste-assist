@@ -161,7 +161,7 @@
   // poll at a short interval in addition to the focus/visibility triggers.
   setInterval(() => {
     if (document.hasFocus()) checkClipboard();
-  }, 1500);
+  }, 1000);
 
   loadSettings(() => checkClipboard());
 

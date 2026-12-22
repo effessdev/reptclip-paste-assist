@@ -8,7 +8,7 @@ input box (without sending it).
 
 1. On a supported site, it checks your clipboard:
    - whenever the tab/window regains focus,
-   - and every ~1.5s while the tab is focused and visible (there's no native
+   - and every ~1s while the tab is focused and visible (there's no native
      "clipboard changed" browser event, so short polling is the only way to
      react promptly while focused).
 2. If the clipboard text starts with exactly:
