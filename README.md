@@ -19,16 +19,22 @@ to stop sending the messages automatically.
 
 ## Supported sites
 
+✓ marks sites that work seamlessly.
+
+- gemini.google.com ✓
+- chat.deepseek.com ✓
+- chatgpt.com ✓
+- grok.com ✓
 - claude.ai
-- gemini.google.com
-- chatgpt.com
 - chat.qwen.ai
-- chat.deepseek.com
 - perplexity.ai
-- grok.com
 - chat.mistral.ai (Le Chat)
 - copilot.microsoft.com
 - huggingface.co/chat (HuggingChat)
+- poe.com
+- meta.ai
+- kimi.com
+- chat.z.ai
 
 Each can be turned off independently, and there's a single master on/off
 switch. Both are in the extension's popup (click the toolbar icon) and take
@@ -46,72 +52,12 @@ effect immediately — no reload needed.
 - `storage` — to remember the on/off settings.
 - `clipboardRead` — to read clipboard text on the supported sites.
 - `clipboardWrite` — to clear the clipboard after a successful paste.
-- Host permissions limited to the five supported domains — the extension
+- Host permissions limited to the supported domains — the extension
   cannot see or run on any other site.
 
-## Known limitations / notes
+## Known limitation
 
-- **Browsers can't read the clipboard while unfocused.** This is a browser
-  security restriction, not something the extension can work around — which
-  is exactly why it re-checks the clipboard as soon as the window regains
-  focus.
-- **Site markup can change.** Each site's input box is located with a small
-  list of CSS selectors in `content.js` (`SITE_SELECTORS`), tried in order,
-  most-specific first. If a site redesigns its UI and the specific selector
-  stops matching, there's a generic fallback (the largest visible `<textarea>`,
-  or failing that the largest visible `contenteditable` element) so things
-  should keep working in most cases. If a site's input still isn't found,
-  check the browser console for a `[ReptClip Paste Assist]` warning and update the
-  selector list for that site.
-- **Qwen, DeepSeek, Perplexity, Grok, Le Chat, Copilot, and HuggingChat
-  selectors are best-effort.** I don't have verified, up-to-date selectors
-  for these sites' current input box markup, so they rely more heavily on
-  the generic fallback described above. If pasting doesn't land in the right
-  place on one of them, inspect the input element (right-click it → Inspect)
-  and add a precise selector to that site's entry in `SITE_SELECTORS` in
-  `content.js`.
-- **Multi-line content** is inserted using `document.execCommand("insertText"
-/ "insertLineBreak")` line-by-line for contenteditable inputs (so rich-text
-  editors like ProseMirror/Quill see real line breaks and fire their normal
-  input events), and as a plain string for `<textarea>`/`<input>` elements.
-- **If clearing the clipboard after a paste fails** (rare — same
-  focus/permission constraints as reading apply to writing), the marker text
-  is still sitting on the clipboard, so it could get pasted again on the
-  next check. There's no separate "already pasted this" tracking as a
-  fallback anymore — clearing the clipboard _is_ the repeat-prevention
-  mechanism. A failure here logs a `[ReptClip Paste Assist] Could not clear
-clipboard` warning to the console.
-
-## Auto-send: reliability and risk
-
-Auto-send is **unconditional and global** — there's no per-site opt-in, no
-"only if the input was empty" check, and no confirmation step. If it's on,
-every matching paste is sent. Weigh that against what you're pasting, since
-a sent chat message can't be un-sent. A few specific caveats:
-
-- **How it submits:** a synthetic `Enter` keydown/keypress/keyup is
-  dispatched on the input, since that's what most of these chat UIs bind
-  "send" to. It is not clicking a Send button.
-- **Modern browsers don't let synthetic `KeyboardEvent`s set a real
-  `keyCode`/`which`** (Chrome always reports `0` for those on
-  programmatically-created events, regardless of what's passed to the
-  constructor). Sites whose send-on-Enter logic checks `event.key === "Enter"`
-  (the modern, far more common approach) will respond normally; a site that
-  specifically checks the legacy `keyCode`/`which` properties would not.
-- **Timing is a short, fixed delay** (`SEND_DELAY_MS` in `content.js`,
-  currently 50ms) between inserting the content and sending Enter, to give
-  the page's own framework a moment to notice the change. If a particular
-  site needs longer than that before its send action is actually wired up,
-  auto-send could fire before it's ready. Bump that constant if you see this.
-- **Same selector-confidence split as pasting itself applies here too** —
-  it's more likely to behave correctly on claude.ai, gemini.google.com and
-  chatgpt.com than on the sites marked best-effort above, since finding the
-  right input in the first place is a prerequisite for sending from it.
-
-## Changing the trigger marker
-
-The marker is defined once, near the top of `content.js`:
-
-```js
-const MARKER = "# ReptClip output\n\n";
-```
+**Browsers can't read the clipboard while unfocused.** This is a browser
+security restriction, not something the extension can work around — which
+is exactly why it re-checks the clipboard as soon as the window regains
+focus.
