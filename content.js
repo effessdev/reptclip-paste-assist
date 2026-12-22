@@ -87,14 +87,6 @@
       contentEditable: false,
       selectors: ["#userInput", "textarea", 'div[contenteditable="true"]'],
     },
-    "huggingface.co": {
-      contentEditable: false,
-      selectors: [
-        'textarea[name="prompt"]',
-        "textarea",
-        'div[contenteditable="true"]',
-      ],
-    },
     "meta.ai": {
       contentEditable: true,
       selectors: ['div[contenteditable="true"]', "textarea"],

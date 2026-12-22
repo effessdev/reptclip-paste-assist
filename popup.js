@@ -67,12 +67,6 @@ const SITES = [
     link: "copilot.microsoft.com",
   },
   {
-    key: "huggingface.co",
-    name: "HuggingChat",
-    url: "https://huggingface.co/chat",
-    link: "huggingface.co/chat",
-  },
-  {
     key: "poe.com",
     name: "Poe",
     url: "https://poe.com",

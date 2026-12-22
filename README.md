@@ -31,7 +31,6 @@ to stop sending the messages automatically.
 - chat.qwen.ai
 - perplexity.ai
 - copilot.microsoft.com
-- huggingface.co/chat (HuggingChat)
 - poe.com
 - kimi.com
 - chat.z.ai
