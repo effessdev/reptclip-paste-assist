@@ -14,7 +14,11 @@
     "https://grok.com/*",
     "https://chat.mistral.ai/*",
     "https://copilot.microsoft.com/*",
-    "https://huggingface.co/chat/*"
+    "https://huggingface.co/chat/*",
+    "https://poe.com/*",
+    "https://meta.ai/*",
+    "https://kimi.com/*",
+    "https://chat.z.ai/*"
   ],
   "icons": {
     "16": "icons/reptclip-16.png",
@@ -44,7 +48,11 @@
         "https://grok.com/*",
         "https://chat.mistral.ai/*",
         "https://copilot.microsoft.com/*",
-        "https://huggingface.co/chat/*"
+        "https://huggingface.co/chat/*",
+        "https://poe.com/*",
+        "https://meta.ai/*",
+        "https://kimi.com/*",
+        "https://chat.z.ai/*"
       ],
       "js": ["content.js"],
       "run_at": "document_idle",
