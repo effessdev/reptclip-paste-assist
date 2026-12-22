@@ -17,6 +17,7 @@
     "https://huggingface.co/chat/*",
     "https://poe.com/*",
     "https://meta.ai/*",
+    "https://www.meta.ai/*",
     "https://kimi.com/*",
     "https://chat.z.ai/*"
   ],
@@ -51,6 +52,7 @@
         "https://huggingface.co/chat/*",
         "https://poe.com/*",
         "https://meta.ai/*",
+        "https://www.meta.ai/*",
         "https://kimi.com/*",
         "https://chat.z.ai/*"
       ],

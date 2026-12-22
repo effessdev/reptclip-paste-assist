@@ -24,6 +24,7 @@ to stop sending the messages automatically.
 - gemini.google.com ✓
 - chat.deepseek.com ✓
 - chatgpt.com ✓
+- meta.ai ✓
 - grok.com ✓
 - claude.ai
 - chat.qwen.ai
@@ -32,7 +33,6 @@ to stop sending the messages automatically.
 - copilot.microsoft.com
 - huggingface.co/chat (HuggingChat)
 - poe.com
-- meta.ai
 - kimi.com
 - chat.z.ai
 

@@ -21,6 +21,13 @@ const SITES = [
     worksWell: true,
   },
   {
+    key: "meta.ai",
+    name: "Meta AI",
+    url: "https://meta.ai",
+    link: "meta.ai",
+    worksWell: true,
+  },
+  {
     key: "grok.com",
     name: "Grok",
     url: "https://grok.com",
@@ -68,12 +75,6 @@ const SITES = [
     name: "Poe",
     url: "https://poe.com",
     link: "poe.com",
-  },
-  {
-    key: "meta.ai",
-    name: "Meta AI",
-    url: "https://meta.ai",
-    link: "meta.ai",
   },
   {
     key: "kimi.com",

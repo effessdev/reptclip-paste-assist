@@ -95,6 +95,14 @@
         'div[contenteditable="true"]',
       ],
     },
+    "meta.ai": {
+      contentEditable: true,
+      selectors: ['div[contenteditable="true"]', "textarea"],
+    },
+    "www.meta.ai": {
+      contentEditable: true,
+      selectors: ['div[contenteditable="true"]', "textarea"],
+    },
   };
 
   function getSiteKey() {
@@ -380,7 +388,9 @@
     );
 
     placeCaretAtEnd(el);
-    el.dispatchEvent(new Event("input", { bubbles: true }));
+    if (!(el.closest("rich-textarea") || el.classList.contains("ql-editor"))) {
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
   }
 
   function insertLinesIntoContentEditable(el, text, prepend) {
@@ -417,13 +427,15 @@
       }
 
       if (i < lines.length - 1) {
+        const isQuill =
+          el.closest("rich-textarea") || el.classList.contains("ql-editor");
         const breakInput = new InputEvent("beforeinput", {
           bubbles: true,
           cancelable: true,
-          inputType: "insertParagraph",
+          inputType: isQuill ? "insertLineBreak" : "insertParagraph",
         });
         const allowed = el.dispatchEvent(breakInput);
-        if (allowed) {
+        if (allowed && !isQuill) {
           const activeRange = selection.rangeCount
             ? selection.getRangeAt(0)
             : range;
@@ -446,7 +458,10 @@
     text,
     { useClipboardPaste = false } = {},
   ) {
-    if (useClipboardPaste && el.isContentEditable) {
+    const isQuill =
+      Boolean(el.closest("rich-textarea")) ||
+      el.classList.contains("ql-editor");
+    if ((useClipboardPaste || isQuill) && el.isContentEditable) {
       const existing = (el.innerText || el.textContent || "").replace(
         /\n+$/,
         "",
