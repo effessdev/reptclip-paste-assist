@@ -19,6 +19,8 @@ AI chatbot site, and automatically sends the ReptClip output to the chatbot.
 There's a global **Auto-send** toggle in the popup, which can be turned off
 to stop sending the messages automatically.
 
+<a id="supported-sites"></a>
+
 ## Supported sites
 
 ✓ marks sites that work seamlessly.
