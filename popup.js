@@ -21,6 +21,13 @@ const SITES = [
     worksWell: true,
   },
   {
+    key: "grok.com",
+    name: "Grok",
+    url: "https://grok.com",
+    link: "grok.com",
+    worksWell: true,
+  },
+  {
     key: "claude.ai",
     name: "Claude",
     url: "https://claude.ai",
@@ -38,7 +45,6 @@ const SITES = [
     url: "https://www.perplexity.ai",
     link: "perplexity.ai",
   },
-  { key: "grok.com", name: "Grok", url: "https://grok.com", link: "grok.com" },
   {
     key: "chat.mistral.ai",
     name: "Le Chat",
