@@ -21,60 +21,84 @@
   // Per-site CSS selectors, tried in order, most specific first.
   // A generic fallback (largest visible textarea / contenteditable) is used
   // if none of these match, so sites whose markup changes still mostly work.
-  const SITE_SELECTORS = {
-    "claude.ai": [
-      'div[contenteditable="true"].ProseMirror',
-      'div[contenteditable="true"][data-testid="basic-text-input"]',
-      'div[contenteditable="true"]',
-    ],
-    "gemini.google.com": [
-      'rich-textarea .ql-editor[contenteditable="true"]',
-      'div[role="textbox"][contenteditable="true"]',
-      'div[contenteditable="true"]',
-    ],
-    "chatgpt.com": [
-      "#prompt-textarea",
-      'div[contenteditable="true"]#prompt-textarea',
-      'div[contenteditable="true"]',
-    ],
-    "chat.qwen.ai": [
-      "textarea#chat-input",
-      "textarea",
-      'div[contenteditable="true"]',
-    ],
-    "chat.deepseek.com": [
-      "textarea#chat-input",
-      "textarea",
-      'div[contenteditable="true"]',
-    ],
-    "www.perplexity.ai": [
-      'textarea[placeholder*="Ask"]',
-      "textarea",
-      'div[contenteditable="true"]',
-    ],
-    "grok.com": [
-      'textarea[placeholder*="Grok"]',
-      "textarea",
-      'div[contenteditable="true"]',
-    ],
-    "chat.mistral.ai": ['div[contenteditable="true"]', "textarea"],
-    "copilot.microsoft.com": [
-      "#userInput",
-      "textarea",
-      'div[contenteditable="true"]',
-    ],
-    "huggingface.co": [
-      'textarea[name="prompt"]',
-      "textarea",
-      'div[contenteditable="true"]',
-    ],
+  const SITE_CONFIG = {
+    "claude.ai": {
+      contentEditable: true,
+      selectors: [
+        'div[contenteditable="true"].ProseMirror',
+        'div[contenteditable="true"][data-testid="basic-text-input"]',
+        'div[contenteditable="true"]',
+      ],
+    },
+    "gemini.google.com": {
+      contentEditable: true,
+      selectors: [
+        'rich-textarea .ql-editor[contenteditable="true"]',
+        'div[role="textbox"][contenteditable="true"]',
+        'div[contenteditable="true"]',
+      ],
+    },
+    "chatgpt.com": {
+      contentEditable: true,
+      selectors: [
+        "#prompt-textarea",
+        'div[contenteditable="true"]#prompt-textarea',
+        'div[contenteditable="true"]',
+      ],
+    },
+    "chat.qwen.ai": {
+      contentEditable: false,
+      selectors: [
+        "textarea#chat-input",
+        "textarea",
+        'div[contenteditable="true"]',
+      ],
+    },
+    "chat.deepseek.com": {
+      contentEditable: false,
+      selectors: [
+        "textarea#chat-input",
+        "textarea",
+        'div[contenteditable="true"]',
+      ],
+    },
+    "www.perplexity.ai": {
+      contentEditable: false,
+      selectors: [
+        'textarea[placeholder*="Ask"]',
+        "textarea",
+        'div[contenteditable="true"]',
+      ],
+    },
+    "grok.com": {
+      contentEditable: true,
+      useClipboardPaste: true,
+      selectors: [
+        'textarea[placeholder*="Grok"]',
+        "textarea",
+        'div[contenteditable="true"]',
+      ],
+    },
+    "chat.mistral.ai": {
+      contentEditable: true,
+      selectors: ['div[contenteditable="true"]', "textarea"],
+    },
+    "copilot.microsoft.com": {
+      contentEditable: false,
+      selectors: ["#userInput", "textarea", 'div[contenteditable="true"]'],
+    },
+    "huggingface.co": {
+      contentEditable: false,
+      selectors: [
+        'textarea[name="prompt"]',
+        "textarea",
+        'div[contenteditable="true"]',
+      ],
+    },
   };
 
   function getSiteKey() {
-    return Object.prototype.hasOwnProperty.call(
-      SITE_SELECTORS,
-      location.hostname,
-    )
+    return Object.prototype.hasOwnProperty.call(SITE_CONFIG, location.hostname)
       ? location.hostname
       : null;
   }
@@ -181,7 +205,8 @@
   }
 
   function findInput() {
-    const selectors = SITE_SELECTORS[siteKey] || [];
+    const config = SITE_CONFIG[siteKey];
+    const selectors = config ? config.selectors : [];
     for (const sel of selectors) {
       try {
         const el = document.querySelector(sel);
@@ -281,7 +306,9 @@
       el.dispatchEvent(new Event("change", { bubbles: true }));
       el.setSelectionRange(newValue.length, newValue.length);
     } else if (el.isContentEditable) {
-      prependToContentEditable(el, text);
+      prependToContentEditable(el, text, {
+        useClipboardPaste: Boolean(SITE_CONFIG[siteKey]?.useClipboardPaste),
+      });
     } else {
       console.warn(
         "[ReptClip Paste Assist] Found input is neither a text field nor contenteditable.",
@@ -334,24 +361,109 @@
     el.dispatchEvent(new KeyboardEvent("keyup", opts));
   }
 
-  function prependToContentEditable(el, text) {
-    placeCaretAtStart(el);
+  function pasteClipboardText(el, combinedText) {
+    const dt = new DataTransfer();
+    dt.setData("text/plain", combinedText);
 
-    // Insert line by line so multi-line content becomes real line breaks
-    // inside rich-text editors (ProseMirror/Quill/etc.), using
-    // execCommand("insertText"/"insertLineBreak") so the host site's own
-    // input listeners fire exactly as if the user had typed/pasted it.
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    selection.removeAllRanges();
+    selection.addRange(range);
+
+    el.dispatchEvent(
+      new ClipboardEvent("paste", {
+        bubbles: true,
+        cancelable: true,
+        clipboardData: dt,
+      }),
+    );
+
+    placeCaretAtEnd(el);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function insertLinesIntoContentEditable(el, text, prepend) {
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    range.collapse(prepend);
+    selection.removeAllRanges();
+    selection.addRange(range);
+
     const lines = text.split("\n");
     for (let i = 0; i < lines.length; i++) {
-      if (lines[i].length > 0) {
-        document.execCommand("insertText", false, lines[i]);
+      const line = lines[i];
+      if (line.length > 0) {
+        const beforeInput = new InputEvent("beforeinput", {
+          bubbles: true,
+          cancelable: true,
+          inputType: "insertText",
+          data: line,
+        });
+        const allowed = el.dispatchEvent(beforeInput);
+        if (allowed) {
+          const activeRange = selection.rangeCount
+            ? selection.getRangeAt(0)
+            : range;
+          activeRange.deleteContents();
+          const textNode = document.createTextNode(line);
+          activeRange.insertNode(textNode);
+          activeRange.setStartAfter(textNode);
+          activeRange.collapse(true);
+          selection.removeAllRanges();
+          selection.addRange(activeRange);
+        }
       }
+
       if (i < lines.length - 1) {
-        document.execCommand("insertLineBreak");
+        const breakInput = new InputEvent("beforeinput", {
+          bubbles: true,
+          cancelable: true,
+          inputType: "insertParagraph",
+        });
+        const allowed = el.dispatchEvent(breakInput);
+        if (allowed) {
+          const activeRange = selection.rangeCount
+            ? selection.getRangeAt(0)
+            : range;
+          const br = document.createElement("br");
+          activeRange.insertNode(br);
+          activeRange.setStartAfter(br);
+          activeRange.collapse(true);
+          selection.removeAllRanges();
+          selection.addRange(activeRange);
+        }
       }
     }
 
     placeCaretAtEnd(el);
     el.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+
+  function prependToContentEditable(
+    el,
+    text,
+    { useClipboardPaste = false } = {},
+  ) {
+    if (useClipboardPaste && el.isContentEditable) {
+      const existing = (el.innerText || el.textContent || "").replace(
+        /\n+$/,
+        "",
+      );
+      pasteClipboardText(el, text + existing);
+      return;
+    }
+
+    if (el.isContentEditable) {
+      insertLinesIntoContentEditable(el, text, true);
+      return;
+    }
+
+    const existing = el.value || "";
+    const newValue = text + existing;
+    setNativeValue(el, newValue);
+    el.dispatchEvent(new Event("input", { bubbles: true }));
+    el.dispatchEvent(new Event("change", { bubbles: true }));
   }
 })();
