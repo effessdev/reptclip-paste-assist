@@ -26,10 +26,10 @@ to stop sending the messages automatically.
 - chatgpt.com ✓
 - meta.ai ✓
 - grok.com ✓
+- chat.mistral.ai (Le Chat) ✓
 - claude.ai
 - chat.qwen.ai
 - perplexity.ai
-- chat.mistral.ai (Le Chat)
 - copilot.microsoft.com
 - huggingface.co/chat (HuggingChat)
 - poe.com

@@ -35,6 +35,13 @@ const SITES = [
     worksWell: true,
   },
   {
+    key: "chat.mistral.ai",
+    name: "Le Chat",
+    url: "https://chat.mistral.ai",
+    link: "chat.mistral.ai",
+    worksWell: true,
+  },
+  {
     key: "claude.ai",
     name: "Claude",
     url: "https://claude.ai",
@@ -51,12 +58,6 @@ const SITES = [
     name: "Perplexity",
     url: "https://www.perplexity.ai",
     link: "perplexity.ai",
-  },
-  {
-    key: "chat.mistral.ai",
-    name: "Le Chat",
-    url: "https://chat.mistral.ai",
-    link: "chat.mistral.ai",
   },
   {
     key: "copilot.microsoft.com",
