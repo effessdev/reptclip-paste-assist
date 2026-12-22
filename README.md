@@ -3,6 +3,8 @@
 A browser extension that watches your clipboard while you're on a supported
 AI chatbot site, and automatically sends the ReptClip output to the chatbot.
 
+> **Note:** This browser extension is supposed to be used along with the [ReptClip VS Code extension](https://github.com/effessdev/reptclip). Please install it first if you haven't already.
+
 ## What it does
 
 1. On a supported site, it checks your clipboard:
@@ -26,10 +28,10 @@ to stop sending the messages automatically.
 - chatgpt.com ✓
 - meta.ai ✓
 - grok.com ✓
+- perplexity.ai ✓
 - chat.mistral.ai (Le Chat) ✓
 - claude.ai
 - chat.qwen.ai
-- perplexity.ai
 - copilot.microsoft.com
 - poe.com
 - kimi.com
