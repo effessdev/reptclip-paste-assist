@@ -1,37 +1,21 @@
 # ReptClip Paste Assist
 
 A browser extension that watches your clipboard while you're on a supported
-AI chatbot site, and automatically pastes "ReptClip" output into the chat
-input box (without sending it).
+AI chatbot site, and automatically sends the ReptClip output to the chatbot.
 
 ## What it does
 
 1. On a supported site, it checks your clipboard:
    - whenever the tab/window regains focus,
-   - and every ~1s while the tab is focused and visible (there's no native
+   - and every ~1000ms while the tab is focused and visible (there's no native
      "clipboard changed" browser event, so short polling is the only way to
      react promptly while focused).
-2. If the clipboard text starts with exactly:
+2. If the clipboard text looks like ReptClip output, it inserts it at the
+   **start** of the chat input box (after processing), ahead of
+   whatever was already typed there, and clicks Enter to send the message.
 
-   ```
-   # ReptClip output
-
-   ```
-
-   (that literal string, followed by two newlines) it inserts the **entire**
-   clipboard content at the **start** of the chat input box, ahead of
-   whatever was already typed there. It does not press send.
-
-3. After inserting, the input box is focused and the caret is placed at the
-   very end of the (now combined) content.
-4. Right after a successful paste, it **clears the clipboard**. This is what
-   prevents re-pasting the same content repeatedly on the next check — the
-   marker text simply isn't there anymore.
-5. **Optional: auto-send.** There's a global **Auto-send** toggle in the
-   popup, off by default and applying to every supported site (no per-site
-   opt-in). When it's on, every matching paste is sent automatically (Enter
-   is simulated on the input) right after being inserted. When it's off,
-   behavior is exactly as above — paste only, nothing sent.
+There's a global **Auto-send** toggle in the popup, which can be turned off
+to stop sending the messages automatically.
 
 ## Supported sites
 
