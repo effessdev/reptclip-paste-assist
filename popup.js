@@ -1,33 +1,36 @@
 const SITES = [
   {
-    key: "claude.ai",
-    name: "Claude",
-    url: "https://claude.ai",
-    link: "claude.ai",
-  },
-  {
     key: "gemini.google.com",
     name: "Gemini",
     url: "https://gemini.google.com",
     link: "gemini.google.com",
-  },
-  {
-    key: "chatgpt.com",
-    name: "ChatGPT",
-    url: "https://chatgpt.com",
-    link: "chatgpt.com",
-  },
-  {
-    key: "chat.qwen.ai",
-    name: "Qwen",
-    url: "https://chat.qwen.ai",
-    link: "chat.qwen.ai",
+    worksWell: true,
   },
   {
     key: "chat.deepseek.com",
     name: "DeepSeek",
     url: "https://chat.deepseek.com",
     link: "chat.deepseek.com",
+    worksWell: true,
+  },
+  {
+    key: "chatgpt.com",
+    name: "ChatGPT",
+    url: "https://chatgpt.com",
+    link: "chatgpt.com",
+    worksWell: true,
+  },
+  {
+    key: "claude.ai",
+    name: "Claude",
+    url: "https://claude.ai",
+    link: "claude.ai",
+  },
+  {
+    key: "chat.qwen.ai",
+    name: "Qwen",
+    url: "https://chat.qwen.ai",
+    link: "chat.qwen.ai",
   },
   {
     key: "www.perplexity.ai",
@@ -104,6 +107,15 @@ function render(data) {
     const label = document.createElement("label");
     label.htmlFor = checkbox.id;
     label.textContent = `${site.name} `;
+
+    if (site.worksWell) {
+      const checkmark = document.createElement("span");
+      checkmark.className = "works-well";
+      checkmark.textContent = "✓";
+      checkmark.title = "Works seamlessly";
+      checkmark.setAttribute("aria-label", "Works seamlessly");
+      label.appendChild(checkmark);
+    }
 
     const link = document.createElement("a");
     link.className = "site-link";
