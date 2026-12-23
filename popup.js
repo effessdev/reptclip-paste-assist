@@ -46,18 +46,21 @@ const SITES = [
     name: "Grok",
     url: "https://grok.com",
     link: "grok.com",
+    limitedFreeTier: true,
   },
   {
     key: "www.perplexity.ai",
     name: "Perplexity",
     url: "https://www.perplexity.ai",
     link: "perplexity.ai",
+    limitedFreeTier: true,
   },
   {
     key: "chat.mistral.ai",
     name: "Le Chat",
     url: "https://chat.mistral.ai",
     link: "chat.mistral.ai",
+    limitedFreeTier: true,
   },
 ];
 
@@ -96,6 +99,16 @@ function render(data) {
     row.appendChild(checkbox);
     row.appendChild(label);
     row.appendChild(link);
+
+    if (site.limitedFreeTier) {
+      const warning = document.createElement("span");
+      warning.className = "limited-tier-icon";
+      warning.textContent = "\u26A0\uFE0E";
+      warning.title = "Limited free tier";
+      warning.setAttribute("aria-label", "Limited free tier");
+      row.appendChild(warning);
+    }
+
     container.appendChild(row);
   });
 }

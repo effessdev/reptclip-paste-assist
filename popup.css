@@ -66,6 +66,16 @@ hr {
   text-decoration: underline;
 }
 
+.limited-tier-icon {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  flex-shrink: 0;
+  font-family:
+    "Segoe UI Symbol", "Apple Symbols", "Noto Sans Symbols", sans-serif;
+}
+
 .section-label {
   font-size: 12px;
   color: var(--muted);
