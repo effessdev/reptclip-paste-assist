@@ -28,6 +28,12 @@ const SITES = [
     worksWell: true,
   },
   {
+    key: "chat.qwen.ai",
+    name: "Qwen",
+    url: "https://chat.qwen.ai",
+    link: "chat.qwen.ai",
+  },
+  {
     key: "meta.ai",
     name: "Meta AI",
     url: "https://meta.ai",
@@ -54,12 +60,6 @@ const SITES = [
     url: "https://chat.mistral.ai",
     link: "chat.mistral.ai",
     worksWell: true,
-  },
-  {
-    key: "chat.qwen.ai",
-    name: "Qwen",
-    url: "https://chat.qwen.ai",
-    link: "chat.qwen.ai",
   },
   {
     key: "copilot.microsoft.com",

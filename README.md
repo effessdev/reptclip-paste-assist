@@ -29,11 +29,11 @@ to stop sending the messages automatically.
 - chat.deepseek.com ✓
 - chatgpt.com ✓
 - claude.ai ✓
+- chat.qwen.ai ✓
 - meta.ai ✓
 - grok.com ✓
 - perplexity.ai ✓
 - chat.mistral.ai (Le Chat) ✓
-- chat.qwen.ai
 - copilot.microsoft.com
 - poe.com
 - kimi.com

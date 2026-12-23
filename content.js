@@ -50,6 +50,9 @@
       contentEditable: false,
       selectors: [
         "textarea#chat-input",
+        'textarea[placeholder*="Send"]',
+        'textarea[placeholder*="Ask"]',
+        'textarea[placeholder*="Qwen"]',
         "textarea",
         'div[contenteditable="true"]',
       ],
