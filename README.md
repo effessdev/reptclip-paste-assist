@@ -28,11 +28,11 @@ to stop sending the messages automatically.
 - gemini.google.com ✓
 - chat.deepseek.com ✓
 - chatgpt.com ✓
+- claude.ai ✓
 - meta.ai ✓
 - grok.com ✓
 - perplexity.ai ✓
 - chat.mistral.ai (Le Chat) ✓
-- claude.ai
 - chat.qwen.ai
 - copilot.microsoft.com
 - poe.com

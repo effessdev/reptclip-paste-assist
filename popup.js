@@ -21,6 +21,13 @@ const SITES = [
     worksWell: true,
   },
   {
+    key: "claude.ai",
+    name: "Claude",
+    url: "https://claude.ai",
+    link: "claude.ai",
+    worksWell: true,
+  },
+  {
     key: "meta.ai",
     name: "Meta AI",
     url: "https://meta.ai",
@@ -47,12 +54,6 @@ const SITES = [
     url: "https://chat.mistral.ai",
     link: "chat.mistral.ai",
     worksWell: true,
-  },
-  {
-    key: "claude.ai",
-    name: "Claude",
-    url: "https://claude.ai",
-    link: "claude.ai",
   },
   {
     key: "chat.qwen.ai",
