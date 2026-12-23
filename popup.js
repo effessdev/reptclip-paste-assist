@@ -4,88 +4,60 @@ const SITES = [
     name: "Gemini",
     url: "https://gemini.google.com",
     link: "gemini.google.com",
-    worksWell: true,
   },
   {
     key: "chat.deepseek.com",
     name: "DeepSeek",
     url: "https://chat.deepseek.com",
     link: "chat.deepseek.com",
-    worksWell: true,
   },
   {
     key: "chatgpt.com",
     name: "ChatGPT",
     url: "https://chatgpt.com",
     link: "chatgpt.com",
-    worksWell: true,
   },
   {
     key: "claude.ai",
     name: "Claude",
     url: "https://claude.ai",
     link: "claude.ai",
-    worksWell: true,
   },
   {
     key: "chat.qwen.ai",
     name: "Qwen",
     url: "https://chat.qwen.ai",
     link: "chat.qwen.ai",
-    worksWell: true,
   },
   {
     key: "meta.ai",
     name: "Meta AI",
     url: "https://meta.ai",
     link: "meta.ai",
-    worksWell: true,
   },
   {
     key: "copilot.microsoft.com",
     name: "Copilot",
     url: "https://copilot.microsoft.com",
     link: "copilot.microsoft.com",
-    worksWell: true,
   },
   {
     key: "grok.com",
     name: "Grok",
     url: "https://grok.com",
     link: "grok.com",
-    worksWell: true,
   },
   {
     key: "www.perplexity.ai",
     name: "Perplexity",
     url: "https://www.perplexity.ai",
     link: "perplexity.ai",
-    worksWell: true,
   },
   {
     key: "chat.mistral.ai",
     name: "Le Chat",
     url: "https://chat.mistral.ai",
     link: "chat.mistral.ai",
-    worksWell: true,
-  },
-  {
-    key: "poe.com",
-    name: "Poe",
-    url: "https://poe.com",
-    link: "poe.com",
-  },
-  {
-    key: "kimi.com",
-    name: "Kimi",
-    url: "https://kimi.com",
-    link: "kimi.com",
-  },
-  {
-    key: "chat.z.ai",
-    name: "Z.ai",
-    url: "https://chat.z.ai",
-    link: "chat.z.ai",
   },
 ];
 
@@ -112,16 +84,7 @@ function render(data) {
 
     const label = document.createElement("label");
     label.htmlFor = checkbox.id;
-    label.textContent = `${site.name} `;
-
-    if (site.worksWell) {
-      const checkmark = document.createElement("span");
-      checkmark.className = "works-well";
-      checkmark.textContent = "✓";
-      checkmark.title = "Works seamlessly";
-      checkmark.setAttribute("aria-label", "Works seamlessly");
-      label.appendChild(checkmark);
-    }
+    label.textContent = site.name;
 
     const link = document.createElement("a");
     link.className = "site-link";

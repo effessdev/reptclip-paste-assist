@@ -55,16 +55,6 @@ hr {
   font-weight: 600;
 }
 
-.works-well {
-  display: inline-block;
-  margin-left: 4px;
-  color: #16a34a;
-  font-size: 14px;
-  font-weight: 700;
-  line-height: 1;
-  cursor: help;
-}
-
 .site-link {
   color: var(--muted);
   text-decoration: none;
