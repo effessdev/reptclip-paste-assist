@@ -86,9 +86,16 @@
       contentEditable: true,
       selectors: ['div[contenteditable="true"]', "textarea"],
     },
-    "copilot.microsoft.com": {
-      contentEditable: false,
-      selectors: ["#userInput", "textarea", 'div[contenteditable="true"]'],
+    "copilot.com": {
+      contentEditable: true,
+      useClipboardPaste: true,
+      selectors: [
+        "#userInput",
+        'textarea[placeholder*="Copilot"]',
+        "textarea",
+        'div[role="textbox"][contenteditable="true"]',
+        'div[contenteditable="true"]',
+      ],
     },
     "meta.ai": {
       contentEditable: true,

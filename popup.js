@@ -41,6 +41,13 @@ const SITES = [
     worksWell: true,
   },
   {
+    key: "copilot.microsoft.com",
+    name: "Copilot",
+    url: "https://copilot.microsoft.com",
+    link: "copilot.microsoft.com",
+    worksWell: true,
+  },
+  {
     key: "grok.com",
     name: "Grok",
     url: "https://grok.com",
@@ -60,12 +67,6 @@ const SITES = [
     url: "https://chat.mistral.ai",
     link: "chat.mistral.ai",
     worksWell: true,
-  },
-  {
-    key: "copilot.microsoft.com",
-    name: "Copilot",
-    url: "https://copilot.microsoft.com",
-    link: "copilot.microsoft.com",
   },
   {
     key: "poe.com",

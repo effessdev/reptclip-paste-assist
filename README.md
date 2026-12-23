@@ -34,7 +34,7 @@ to stop sending the messages automatically.
 - grok.com ✓
 - perplexity.ai ✓
 - chat.mistral.ai (Le Chat) ✓
-- copilot.microsoft.com
+- copilot.microsoft.com ✓
 - poe.com
 - kimi.com
 - chat.z.ai
