@@ -32,6 +32,7 @@ const SITES = [
     name: "Qwen",
     url: "https://chat.qwen.ai",
     link: "chat.qwen.ai",
+    worksWell: true,
   },
   {
     key: "meta.ai",
