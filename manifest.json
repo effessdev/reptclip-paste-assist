@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "ReptClip Paste Assist",
-  "version": "2.1.1",
+  "version": "2.1.2",
   "description": "Watches your clipboard for ReptClip output and auto-pastes it into supported AI chatbot input boxes.",
   "permissions": ["storage", "clipboardRead", "clipboardWrite"],
   "host_permissions": [
