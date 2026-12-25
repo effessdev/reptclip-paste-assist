@@ -1,10 +1,10 @@
 # ReptClip Paste Assist
 
 > [!WARNING]
-> We recently noticed that users who used this extension on chatbot websites got account suspensions and triggered bot activity checks. Please use it at your own risk, and double-check that you aren't violating any usage policies. Using [ReptClip](https://github.com/effessdev/reptclip) directly is the safest.
+> We recently noticed that users who used this extension on chatbot websites got account suspensions and triggered bot activity checks. So, we abandoned this project, and it will NOT work on ReptClip versions released after v8.0.2. If you are using this anyway, please use it at your own risk, and double-check that you aren't violating any usage policies. Using [ReptClip](https://github.com/effessdev/reptclip) directly is the safest.
 
 A browser extension that watches your clipboard while you're on a supported
-AI chatbot site, and automatically sends the ReptClip output to the chatbot.
+AI chatbot site and automatically sends the ReptClip output to the chatbot.
 
 > **Note:** This browser extension is supposed to be used along with the [ReptClip VS Code extension](https://github.com/effessdev/reptclip). Please install it first if you haven't already.
 
